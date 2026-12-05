@@ -20,6 +20,8 @@ npm run dev
 
 Then open <http://localhost:3000>.
 
+In production, set `NEXT_PUBLIC_SITE_URL` to the live address (e.g. `https://example.com`) so links shared on social media show the right preview image.
+
 ## Scripts
 
 | Script              | What it does                      |
@@ -33,13 +35,27 @@ Then open <http://localhost:3000>.
 ## Project structure
 
 - `app/` — routes. Each folder is a page (`app/about` → `/about`). Old `/pages/*` and `/ai-recommendation` URLs redirect (see `next.config.mjs`).
+  - `/lookbook` (filter with `?category=black-tie`), `/lookbook/<look-id>` for each look
+  - `/book` — booking (`?look=<look-id>` and `?type=wedding` prefill it)
+  - `/search?q=…` — live search over looks and pages
 - `app/actions/` — server actions (AI stylist; rule-based suggestions from the lookbook for now)
 - `components/home/` — home page sections
 - `components/site/` — header, footer, page hero
 - `components/motion/` — animation system (see below)
-- `lib/looks.ts` — **the lookbook**: every outfit's name, photo and copy, plus contact details. Edit content here.
+- `lib/looks.ts` — **the lookbook**: every outfit's name, photo, copy and search tags, plus contact details. Adding a look here adds its page.
+- `lib/atelier.ts` — the made-to-measure steps and the appointment types offered on `/book`
+- `lib/search.ts` — the search index: ranking, synonyms ("gray" → grey, "office" → corporate) and the list of searchable pages
 - `public/images/brand/` — optimised site imagery (WebP)
 - `design/original-mockup.jpg` — the original full-page design mockup (not served)
+
+## Light and dark mode
+
+Dark mode follows the visitor's system setting until they use the toggle in the header; the choice is then
+remembered. Brand colours (`ink`, `paper`, `stone`, `mute`…) are CSS variables in `app/globals.css` that `.dark`
+swaps, so most components need nothing extra. Two conventions:
+
+- `on-dark` on a panel that is dark by design (footer, menu, booking tag) keeps it dark in dark mode.
+- Shadows over photographs use `noir` (always near-black) rather than `ink`, which turns light in dark mode.
 
 ## Animation system
 
@@ -48,10 +64,33 @@ Declarative, so most pages need no animation code:
 - `data-reveal="up" | "fade" | "lines" | "clip" | "stagger"` on any element animates it into view
   (`components/motion/reveal-controller.tsx`). For `lines`, wrap each line as `<span class="mask"><span>…</span></span>`.
 - `data-parallax="0.1"` drifts an element against the scroll.
-- `data-cursor-label="View"` shows a labelled cursor bubble over an element.
+- `data-cursor-label="View"` shows a label beside the cursor (a golden needle trailing a thread, `cursor.tsx`).
 - `<PillButton magnetic arrow />` — pill button with rolling label and magnetic pull.
 - `<FloatingField items={…} />` with the tailoring SVGs in `tailor-objects.tsx` (buttons, needle, tape, scissors…).
 - Page transitions are an ink curtain (`page-transition.tsx`); internal links get it automatically.
+- Every page open shows a preloader in that curtain (`preloader.tsx`): a tape measure and counter that follow real
+  loading (fonts, page load, the new page's on-screen images). It takes at least 1.4s on a full load and 1.1s from a
+  click when moving between pages, and never holds the page for more than 5s.
+- Links don't prefetch when they scroll into view (`prefetch={false}`); `page-transition.tsx` prefetches a page when
+  the visitor hovers, focuses or touches its link. Keep `prefetch={false}` on new `<Link>`s.
+- Kept out of the shared bundle: the search engine and looks index load when search is about to open
+  (`header.tsx`), and the cursor code only loads for a mouse (`lazy-cursor.tsx`). Site-wide constants live in
+  `lib/site.ts` so the header and footer don't import the looks data.
 
 Everything respects `prefers-reduced-motion`, and an inline script in `app/layout.tsx` makes sure content is
 never left hidden if JavaScript is slow or fails.
+
+## Booking and forms
+
+The booking page connects to whichever calendar the atelier uses, set entirely by environment variables
+(see `.env.example`):
+
+- **Google Calendar**: live free times from the calendar; bookings become events with an invitation to the client
+- **Calendly** or a **Google booking page**: embedded in the form
+- **Email** (default): the request opens in the visitor's email app
+
+Setup for each is in [docs/booking.md](docs/booking.md); opening hours and appointment lengths are in `lib/atelier.ts`.
+The code lives in `lib/booking/`, `app/actions/booking-actions.ts`, `app/api/booking/google/` and `components/booking/`.
+
+The contact form opens the visitor's email app with the message written out. The AI stylist is rule-based
+(`app/actions/stylist-actions.ts`) until a real service is connected.

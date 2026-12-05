@@ -11,7 +11,7 @@ const rows = [
   {
     title: "Corporate",
     text: "Boardroom-ready tailoring that commands the room.",
-    href: "/search?q=Corporate",
+    href: "/lookbook?category=corporate",
     image: "/images/brand/look-pinstripe.webp",
     alt: "Dark pinstripe suit with an amber tie",
   },
@@ -25,7 +25,7 @@ const rows = [
   {
     title: "Red carpet",
     text: "Statement dinner jackets made to be photographed.",
-    href: "/search?q=Red%20carpet",
+    href: "/lookbook?category=red-carpet",
     image: "/images/brand/look-floral-tux.webp",
     alt: "Blue floral jacquard dinner jacket",
   },
@@ -101,7 +101,7 @@ export function Occasions() {
       <ul ref={listRef} className="mt-16 border-t border-ink/15" onPointerLeave={() => setHovered(null)}>
         {rows.map((row, i) => (
           <li key={row.title} className="border-b border-ink/15" data-reveal="up" data-reveal-delay={String(i * 0.06)}>
-            <Link
+            <Link prefetch={false}
               href={row.href}
               onPointerEnter={() => setHovered(i)}
               onFocus={() => setHovered(i)}

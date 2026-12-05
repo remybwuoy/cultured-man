@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <p className="max-w-2xl text-lg leading-relaxed text-mute" data-reveal="up">
           Our full privacy policy is being finalised. If you have any questions about how we handle your personal
           information, please{" "}
-          <Link href="/contact" className="text-ink underline underline-offset-4">
+          <Link prefetch={false} href="/contact" className="text-ink underline underline-offset-4">
             contact us
           </Link>
           .

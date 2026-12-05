@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
 import { PageHero } from "@/components/site/page-hero"
 import { ContactForm } from "@/components/contact-form"
-import { contact } from "@/lib/looks"
+import { contact } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Contact us",

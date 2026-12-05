@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { PageHero } from "@/components/site/page-hero"
-import { contact } from "@/lib/looks"
+import { contact } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Help",
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 }
 
 const topics = [
-  { title: "Book a consultation", text: "Arrange a fitting at the atelier and start your bespoke piece.", href: "/contact" },
+  { title: "Book a consultation", text: "Arrange a fitting at the atelier and start your bespoke piece.", href: "/book" },
   { title: "Use the AI stylist", text: "Answer a few questions and get looks suggested for your occasion.", href: "/ai-stylist" },
-  { title: "Ask about a look", text: "Seen something you like? Browse the lookbook and enquire about it.", href: "/lookbook" },
+  { title: "Ask about a look", text: "Seen something you like? Browse the lookbook and book a fitting for it.", href: "/lookbook" },
   { title: "Accessories", text: "Neckties, bow ties, cufflinks and socks with African artistry.", href: "/contact?interest=accessories" },
 ]
 
@@ -33,7 +33,7 @@ export default function HelpPage() {
         <ul className="grid gap-3 md:grid-cols-2" data-reveal="stagger">
           {topics.map((t, i) => (
             <li key={t.title}>
-              <Link
+              <Link prefetch={false}
                 href={t.href}
                 className="group flex h-full flex-col justify-between gap-10 rounded-[26px] border border-ink/10 bg-paper-deep p-8 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper md:p-10"
               >
