@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
@@ -15,19 +15,21 @@ type LookCardProps = {
   aspect?: string
   sizes?: string
   priority?: boolean
+  /** replaces the plain name, e.g. with search highlighting */
+  title?: ReactNode
 }
 
-/** Outfit card: tilts toward the pointer, zooms its photo and slides up the details on hover. */
-export function LookCard({ look, index, className, aspect = "aspect-[3/4]", sizes = "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw", priority }: LookCardProps) {
+/** Outfit card linking to the look's page: tilts toward the pointer, zooms its photo and slides up the details on hover. */
+export function LookCard({ look, index, className, aspect = "aspect-[3/4]", sizes = "(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw", priority, title }: LookCardProps) {
   const tiltRef = useRef<HTMLDivElement>(null)
   useTilt(tiltRef, 4)
 
   return (
     <article className={cn("group", className)}>
-      <Link
-        href={`/contact?outfit=${encodeURIComponent(look.id)}`}
-        data-cursor-label="Enquire"
-        aria-label={`${look.name}: enquire about this look`}
+      <Link prefetch={false}
+        href={`/lookbook/${look.id}`}
+        data-cursor-label="View"
+        aria-label={`${look.name}: view this look`}
         className="block"
       >
         <div ref={tiltRef} className={cn("relative overflow-hidden rounded-[22px] bg-stone will-change-transform", aspect)}>
@@ -39,7 +41,7 @@ export function LookCard({ look, index, className, aspect = "aspect-[3/4]", size
             priority={priority}
             className="object-cover transition-transform [transition-duration:1400ms] ease-expo group-hover:scale-[1.07]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-ink/0 opacity-60 transition-opacity duration-700 group-hover:opacity-100" />
+          <div className="absolute inset-0 bg-gradient-to-t from-noir/70 via-noir/0 to-noir/0 opacity-60 transition-opacity duration-700 group-hover:opacity-100" />
           {look.isNew && (
             <span className="absolute left-4 top-4 rounded-full bg-paper/90 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] backdrop-blur">
               New
@@ -59,7 +61,7 @@ export function LookCard({ look, index, className, aspect = "aspect-[3/4]", size
           </div>
         </div>
         <div className="mt-5 flex items-baseline justify-between gap-4">
-          <h3 className="text-xl font-medium tracking-tight md:text-2xl">{look.name}</h3>
+          <h3 className="text-xl font-medium tracking-tight md:text-2xl">{title ?? look.name}</h3>
         </div>
         <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-mute">{look.summary}</p>
       </Link>

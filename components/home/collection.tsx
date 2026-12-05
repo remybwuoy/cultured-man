@@ -28,7 +28,7 @@ export function Collection() {
             The ultimate in elegance: high-end tuxedos, suits and blazers designed for the discerning gentleman,
             exclusively from our atelier.
           </p>
-          <PillButton href="/contact" label="Book a consultation" variant="ghost" arrow />
+          <PillButton href="/book" label="Book a consultation" variant="ghost" arrow />
         </div>
       </div>
 

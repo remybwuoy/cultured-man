@@ -2,6 +2,7 @@ import type { Config } from "tailwindcss"
 import tailwindcssAnimate from "tailwindcss-animate"
 
 const config = {
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     container: {
@@ -17,12 +18,15 @@ const config = {
       },
       colors: {
         // Brand palette: ink and ivory, warmed by the stone, camel and espresso of the photography
-        ink: { DEFAULT: "#12100E", soft: "#2A2622" },
-        paper: { DEFAULT: "#F5F1EA", deep: "#EDE7DD" },
-        stone: { DEFAULT: "#E6DFD4", dark: "#A79D8F" },
-        camel: { DEFAULT: "#B88A57", deep: "#8A6238", light: "#D9BE97" },
-        espresso: "#3A2A20",
-        mute: "#6B635A",
+        // Themed: each is a CSS variable that dark mode swaps (app/globals.css).
+        ink: { DEFAULT: "rgb(var(--c-ink) / <alpha-value>)", soft: "rgb(var(--c-ink-soft) / <alpha-value>)" },
+        paper: { DEFAULT: "rgb(var(--c-paper) / <alpha-value>)", deep: "rgb(var(--c-paper-deep) / <alpha-value>)" },
+        stone: { DEFAULT: "rgb(var(--c-stone) / <alpha-value>)", dark: "rgb(var(--c-stone-dark) / <alpha-value>)" },
+        camel: { DEFAULT: "#B88A57", deep: "rgb(var(--c-camel-deep) / <alpha-value>)", light: "#D9BE97" },
+        espresso: "rgb(var(--c-espresso) / <alpha-value>)",
+        mute: "rgb(var(--c-mute) / <alpha-value>)",
+        // Always near-black, in both themes: shadows over photographs
+        noir: "#12100E",
 
         // shadcn/ui semantic tokens (see app/globals.css)
         border: "hsl(var(--border))",

@@ -3,19 +3,24 @@
 import { useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { gsap, EXPO, motionAllowed, ScrollTrigger } from "@/lib/motion"
-import { looks, type Category } from "@/lib/looks"
+import { categories, categorySlug, looks, type Category } from "@/lib/looks"
 import { LookCard } from "@/components/look-card"
 
-const filters: ("All" | Category)[] = ["All", "Ceremonial", "Corporate", "Black tie", "Red carpet", "Smart casual"]
+const filters: ("All" | Category)[] = ["All", ...categories]
 
-/** The full lookbook with category filters; cards fade and rise when the filter changes. */
-export function LookbookGrid() {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All")
+/**
+ * The full lookbook with category filters; cards fade and rise when the filter changes.
+ * The filter is kept in the address (/lookbook?category=black-tie) so it can be linked to.
+ */
+export function LookbookGrid({ initial }: { initial?: Category }) {
+  const [filter, setFilter] = useState<(typeof filters)[number]>(initial ?? "All")
   const gridRef = useRef<HTMLDivElement>(null)
   const shown = filter === "All" ? looks : looks.filter((l) => l.category === filter)
 
   const choose = (f: (typeof filters)[number]) => {
     if (f === filter) return
+    const url = f === "All" ? "/lookbook" : `/lookbook?category=${categorySlug(f)}`
+    window.history.replaceState(window.history.state, "", url)
     const grid = gridRef.current
     if (!grid || !motionAllowed()) return setFilter(f)
     gsap.to(grid.children, {
@@ -54,7 +59,7 @@ export function LookbookGrid() {
       </div>
       <div ref={gridRef} className="mt-14 grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((look, i) => (
-          <div key={look.id} className={cn(i % 3 === 1 && "lg:mt-16")}>
+          <div key={look.id} className={cn(shown.length > 2 && i % 3 === 1 && "lg:mt-16")}>
             <LookCard look={look} priority={i < 3} />
           </div>
         ))}

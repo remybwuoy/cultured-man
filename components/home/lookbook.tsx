@@ -10,10 +10,10 @@ const columnB = pick(["boardroom-pinstripe", "midnight-check-tuxedo", "ivory-ele
 
 function Tile({ look, eager, hidden }: { look: Look; eager?: boolean; hidden?: boolean }) {
   return (
-    <Link
-      href={`/contact?outfit=${look.id}`}
+    <Link prefetch={false}
+      href={`/lookbook/${look.id}`}
       tabIndex={hidden ? -1 : undefined}
-      data-cursor-label="Enquire"
+      data-cursor-label="View"
       className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-ink-soft"
       aria-label={look.name}
     >

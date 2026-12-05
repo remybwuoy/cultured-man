@@ -56,7 +56,7 @@ export function PillButton(props: LinkProps | ButtonProps) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { label: _l, variant: _v, size: _s, magnetic: _m, arrow: _a, className: _c, href, ...rest } = props
     return (
-      <Link ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={cls} data-cursor="hover" {...rest}>
+      <Link prefetch={false} ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={cls} data-cursor="hover" {...rest}>
         {inner}
       </Link>
     )

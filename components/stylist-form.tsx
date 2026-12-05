@@ -129,7 +129,7 @@ export function StylistForm() {
             ))}
           </div>
           <div className="mt-16 flex flex-wrap gap-3">
-            <PillButton href="/contact" label="Book a fitting" magnetic arrow />
+            <PillButton href="/book" label="Book a fitting" magnetic arrow />
             <PillButton href="/lookbook" label="See the full lookbook" variant="ghost" />
           </div>
         </div>

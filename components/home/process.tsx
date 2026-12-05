@@ -3,14 +3,7 @@
 import { useRef } from "react"
 import { gsap, useGSAP, motionAllowed } from "@/lib/motion"
 import { PillButton } from "@/components/ui/pill-button"
-
-const steps = [
-  { title: "Consultation", text: "Meet us at the atelier, or start with our AI stylist. We talk occasion, lifestyle and the details you love." },
-  { title: "Measurements", text: "A full set of measurements, with notes on your posture and preferences, so the pattern is yours alone." },
-  { title: "Fabric & design", text: "Choose your cloth, lapels, linings and finishing touches, down to accessories infused with African artistry." },
-  { title: "Fittings", text: "Your garment is refined over fittings until it sits exactly as it should." },
-  { title: "Collection", text: "Collect a piece made for you, and come back to us whenever it needs care." },
-]
+import { processSteps as steps } from "@/lib/atelier"
 
 export function Process() {
   const ref = useRef<HTMLElement>(null)
@@ -27,8 +20,8 @@ export function Process() {
       gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step) => {
         gsap.fromTo(
           step.querySelector("[data-step-dot]"),
-          { scale: 0.4, backgroundColor: "#E6DFD4" },
-          { scale: 1, backgroundColor: "#12100E", ease: "back.out(3)", duration: 0.5, scrollTrigger: { trigger: step, start: "top 65%", toggleActions: "play none none reverse" } },
+          { scale: 0.4, opacity: 0.25 },
+          { scale: 1, opacity: 1, ease: "back.out(3)", duration: 0.5, scrollTrigger: { trigger: step, start: "top 65%", toggleActions: "play none none reverse" } },
         )
       })
     },
@@ -56,7 +49,7 @@ export function Process() {
             Bespoke is a conversation, not a transaction. Here is how a piece comes to life.
           </p>
           <div className="mt-10" data-reveal="up" data-reveal-delay="0.1">
-            <PillButton href="/contact" label="Start with a consultation" magnetic arrow />
+            <PillButton href="/book" label="Book a consultation" magnetic arrow />
           </div>
         </div>
 

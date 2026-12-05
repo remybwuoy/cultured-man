@@ -7,7 +7,7 @@ import { ArrowUp } from "lucide-react"
 import { PillButton } from "@/components/ui/pill-button"
 import { useMagnetic } from "@/components/motion/use-magnetic"
 import { scrollToTarget } from "@/lib/motion"
-import { contact } from "@/lib/looks"
+import { contact } from "@/lib/site"
 
 const columns = [
   {
@@ -16,6 +16,7 @@ const columns = [
       { href: "/#collection", label: "Ceremonial suits" },
       { href: "/#occasions", label: "Occasions" },
       { href: "/lookbook", label: "Lookbook" },
+      { href: "/book", label: "Book a fitting" },
       { href: "/ai-stylist", label: "AI stylist" },
     ],
   },
@@ -56,7 +57,7 @@ export function Footer() {
             </h2>
           </div>
           <div className="flex flex-wrap gap-3" data-reveal="up" data-reveal-delay="0.2">
-            <PillButton href="/contact" label="Book a fitting" variant="light" magnetic arrow />
+            <PillButton href="/book" label="Book a fitting" variant="light" magnetic arrow />
             <PillButton href="/ai-stylist" label="Try the AI stylist" variant="ghost-light" />
           </div>
         </div>
@@ -76,7 +77,7 @@ export function Footer() {
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="link-ul text-[0.95rem] text-paper/85 hover:text-paper">
+                    <Link prefetch={false} href={l.href} className="link-ul text-[0.95rem] text-paper/85 hover:text-paper">
                       {l.label}
                     </Link>
                   </li>

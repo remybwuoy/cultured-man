@@ -116,7 +116,7 @@ export function Hero() {
             sizes="(min-width: 1024px) 100vw, 100vw"
             className="scale-[1.08] object-cover object-[70%_30%]"
           />
-          <div data-hero-shade className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/25 to-ink/10 opacity-0" />
+          <div data-hero-shade className="absolute inset-0 bg-gradient-to-t from-noir/75 via-noir/25 to-noir/10 opacity-0" />
         </div>
 
         {/* Caption that rises once the image is full screen */}
@@ -169,7 +169,7 @@ export function Hero() {
           </p>
           <div data-intro data-hero-fade className="mt-8 flex flex-wrap gap-3 md:mt-10">
             <PillButton href="/ai-stylist" label="Try our AI stylist" magnetic arrow />
-            <PillButton href="/contact" label="Book a consultation" variant="ghost" />
+            <PillButton href="/book" label="Book a consultation" variant="ghost" />
           </div>
         </div>
       </div>
