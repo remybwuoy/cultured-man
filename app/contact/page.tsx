@@ -1,127 +1,100 @@
-import { PageLayout } from "@/components/page-layout"
-import { MapPin, Phone, Mail} from "lucide-react"
-import { GoogleMap } from "@/components/google-map"
+import type { Metadata } from "next"
+import { Suspense } from "react"
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
+import { PageHero } from "@/components/site/page-hero"
+import { ContactForm } from "@/components/contact-form"
+import { contact } from "@/lib/looks"
+
+export const metadata: Metadata = {
+  title: "Contact us",
+  description: "Book a consultation, ask about a look or visit The Cultured Man atelier.",
+}
+
+const MAP_EMBED =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3970.2896306269766!2d-0.18619492414035!3d5.6691887339789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xfdf9c7ebaeabe93%3A0x72c6d55266d8ca5d!2sThe%20Cultured%20Man!5e0!3m2!1sen!2sus!4v1714504825345!5m2!1sen!2sus"
+
+const channels = [
+  { icon: MapPin, label: "Visit", value: "The Cultured Man atelier", href: contact.mapsUrl, external: true },
+  { icon: Phone, label: "Call", value: contact.phoneDisplay, href: contact.phoneHref },
+  { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+]
 
 export default function ContactPage() {
   return (
-    <PageLayout>
-      <div className="container mx-auto px-4 py-8">
-        {/* Main heading */}
-        <h1 className="text-3xl md:text-4xl text-black font-bold text-center mb-8">Contact Us</h1>
+    <>
+      <PageHero
+        eyebrow="Contact"
+        lines={[
+          <>
+            Let&apos;s <em className="accent">talk.</em>
+          </>,
+        ]}
+        lede="Questions, a consultation or a look you love: we're here to help. Reach out directly or send us a message."
+      />
 
-        {/* Description paragraph */}
-        <div className="max-w-4xl mx-auto text-center mb-12">
-          <p className="text-gray-700">
-            We Value Your Interest And Involvement In The Cultured Man Community. Whether You Have Questions, Need
-            Support, Or Want To Get More Involved, We&apos;re Here To Help. Below Are The Ways You Can Reach Out To Us
-            Directly Or Stay Connected Through Our Updates.
-          </p>
-        </div>
+      <section aria-label="Ways to reach us" className="container">
+        <ul className="grid gap-3 md:grid-cols-3" data-reveal="stagger">
+          {channels.map(({ icon: Icon, label, value, href, external }) => (
+            <li key={label}>
+              <a
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
+                className="group flex h-full items-center gap-5 rounded-[22px] border border-ink/10 bg-paper-deep p-6 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper"
+              >
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-paper text-ink transition-transform duration-700 ease-expo group-hover:rotate-[-12deg] group-hover:scale-110">
+                  <Icon className="size-5" strokeWidth={1.6} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.2em] opacity-60">{label}</span>
+                  <span className="mt-1 block truncate">{value}</span>
+                </span>
+                <ArrowUpRight className="size-5 shrink-0 transition-transform duration-700 ease-expo group-hover:rotate-45" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* Contact info cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8 mb-12 mx-8">
-          <div className="flex justify-center md:col-span-1">
-            <h2 className="text-2xl text-black text-center sm:text-left font-bold">
-              Get In
-              <br />
-              Touch
+      <section aria-labelledby="form-title" className="container py-24 md:py-32">
+        <div className="grid gap-16 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
+          <div>
+            <h2 id="form-title" className="text-display-md font-medium" data-reveal="lines">
+              <span className="mask">
+                <span>Send us a</span>
+              </span>{" "}
+              <span className="mask">
+                <span>
+                  <em className="accent">message.</em>
+                </span>
+              </span>
             </h2>
-          </div>
-          <a href="#" className="group">
-            <div className="bg-black text-white p-4 py-6 rounded-2xl shadow-md flex items-center md:col-span-1 justify-center group-hover:bg-neutral-800">
-              <MapPin className="h-8 w-8 mr-4" />
-              <span className="text-sm">The Cultured Man</span>
-            </div>
-          </a>
-          <a href="tel:+233533078542" className="group">
-            <div className="bg-black text-white p-4 py-6 rounded-2xl shadow-md flex items-center justify-center md:col-span-1 group-hover:bg-neutral-800">
-              <Phone className="h-8 w-8 mr-4" />
-              <span className="text-sm">+233 533078542</span>
-            </div>
-          </a>
-          <a href="mailto:info.theculturedman@gmail.com" className="group">
-            <div className="bg-black text-white p-4 py-6 rounded-2xl shadow-md flex items-center justify-center md:col-span-1 group-hover:bg-neutral-800">
-              <Mail className="h-8 w-8 mr-4" />
-              <span className="text-sm">info.theculturedman@gmail.com</span>
-            </div>
-          </a>  
-        </div>
-
-        {/* Contact form and map */}
-        <div className="bg-white rounded-lg shadow-md p-8 mb-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Contact form */}
-            <div>
-              <form className="space-y-4">
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Your Name"
-                    className="w-full p-4 bg-gray-100 border-none rounded-md placeholder:text-black"
-                  />
-                </div>
-                <div>
-                  <input
-                    type="email"
-                    placeholder="Your Email"
-                    className="w-full p-4 bg-gray-100 border-none rounded-md placeholder:text-black"
-                  />
-                </div>
-                <div>
-                  <textarea
-                    placeholder="Your Message"
-                    rows={5}
-                    className="w-full p-4 bg-gray-100 border-none rounded-md"
-                  ></textarea>
-                </div>
-                <div className="flex items-center justify-center text-center">
-                <button
-                  type="submit"
-                  className="bg-black group text-white w-80 py-3 px-6 rounded-full placeholder:text-black flex items-center justify-center text-center"
-                >
-                  <span className="mr-2">SEND</span>
-                  <span className="arrow-line"></span>
-                </button>
-                {/* <button className="try-stylist-btn group py-8">
-                <span>TRY OUR AI STYLIST</span>
-                <span className="arrow-line"></span>
-              </button> */}
-                </div>
-                
-              </form>
-            </div>
-
-            {/* Google Maps embed */}
-            <GoogleMap height="100%" className="min-h-[400px]" />
-          </div>
-        </div>
-
-        {/* Newsletter section */}
-        <div className="relative rounded-lg overflow-hidden mb-12">
-          <div className="absolute inset-0 bg-black/60 z-10"></div>
-          <div
-            className="w-full h-[300px] bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1617137968427-85924c800a22?q=80&w=1974&auto=format&fit=crop')",
-            }}
-          ></div>
-          <div className="relative z-20 p-8 md:p-12 text-white text-center">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">Subscribe To Our News Letter</h2>
-            <p className="mb-6">
-              Become a part of the cultured man of the near future, leave us your email and we will be in touch..
+            <p className="mt-6 max-w-sm leading-relaxed text-mute" data-reveal="up">
+              Tell us what you have in mind and how to reach you. We&apos;ll get back to you as soon as we can.
             </p>
-            <div className="flex flex-col md:flex-row max-w-xl mx-auto">
-              <input
-                type="email"
-                placeholder="Email"
-                className="flex-grow p-4 bg-gray-800 text-white border-none rounded-l-md mb-2 md:mb-0"
+            <div className="relative mt-12 hidden aspect-[4/3] overflow-hidden rounded-[22px] lg:block" data-reveal="clip">
+              <iframe
+                src={MAP_EMBED}
+                title="Map showing The Cultured Man atelier"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="absolute inset-0 h-full w-full border-0 grayscale-[0.85] contrast-[1.05] transition-[filter] duration-700 hover:grayscale-0"
               />
-              <button className="bg-white text-black px-8 py-4 rounded-r-md">Subscribe</button>
             </div>
           </div>
+          <div data-reveal="up" data-reveal-delay="0.1">
+            <Suspense fallback={null}>
+              <ContactForm />
+            </Suspense>
+          </div>
         </div>
-      </div>
-    </PageLayout>
+      </section>
+
+      <section aria-label="Map" className="px-3 pb-24 md:px-5 lg:hidden">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[28px]">
+          <iframe src={MAP_EMBED} title="Map showing The Cultured Man atelier" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0 grayscale-[0.85]" />
+        </div>
+      </section>
+    </>
   )
 }

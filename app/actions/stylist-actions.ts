@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { looks, occasions, fits, type Look, type Occasion, type Fit } from "@/lib/looks"
 
 export type StylistFormData = {
   firstName: string
@@ -11,173 +11,52 @@ export type StylistFormData = {
   occasion: string
 }
 
-export type RecommendationItem = {
-  id: string
-  name: string
-  description: string
-  imageUrl: string
-  price: string
-  color: string
-  fit: string
-}
-
 export type StylistResult = {
   success: boolean
   message?: string
-  recommendations?: RecommendationItem[]
+  fit?: Fit
+  occasion?: Occasion
+  recommendations?: Pick<Look, "id" | "name" | "category" | "image" | "width" | "height" | "alt" | "summary">[]
   error?: string
 }
 
-// Mock recommendations based on occasion and fit
-const mockRecommendations: Record<string, Record<string, RecommendationItem[]>> = {
-  "Business Meeting": {
-    "Slim Fit": [
-      {
-        id: "bm-slim-1",
-        name: "Modern Slim Fit Navy Suit",
-        description: "A contemporary slim fit navy suit perfect for business meetings and professional settings.",
-        imageUrl: "https://images.unsplash.com/photo-1593032465175-481ac7f401f0?q=80&w=1780&auto=format&fit=crop",
-        price: "$899",
-        color: "Navy",
-        fit: "Slim Fit",
-      },
-      {
-        id: "bm-slim-2",
-        name: "Charcoal Slim Fit Suit",
-        description: "A versatile charcoal slim fit suit that projects confidence and professionalism.",
-        imageUrl: "https://images.unsplash.com/photo-1617137968427-85924c800a22?q=80&w=1974&auto=format&fit=crop",
-        price: "$799",
-        color: "Charcoal",
-        fit: "Slim Fit",
-      },
-    ],
-    "Regular Fit": [
-      {
-        id: "bm-reg-1",
-        name: "Classic Regular Fit Gray Suit",
-        description: "A timeless regular fit gray suit for a comfortable yet professional appearance.",
-        imageUrl: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1780&auto=format&fit=crop",
-        price: "$849",
-        color: "Gray",
-        fit: "Regular Fit",
-      },
-    ],
-  },
-  Wedding: {
-    "Slim Fit": [
-      {
-        id: "wed-slim-1",
-        name: "Black Slim Fit Tuxedo",
-        description: "An elegant black slim fit tuxedo perfect for formal weddings and special occasions.",
-        imageUrl: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1771&auto=format&fit=crop",
-        price: "$1,199",
-        color: "Black",
-        fit: "Slim Fit",
-      },
-    ],
-    "Regular Fit": [
-      {
-        id: "wed-reg-1",
-        name: "Navy Regular Fit Tuxedo",
-        description: "A sophisticated navy regular fit tuxedo for wedding celebrations.",
-        imageUrl: "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?q=80&w=1780&auto=format&fit=crop",
-        price: "$1,099",
-        color: "Navy",
-        fit: "Regular Fit",
-      },
-    ],
-  },
-  "Casual Event": {
-    "Slim Fit": [
-      {
-        id: "cas-slim-1",
-        name: "Beige Slim Fit Blazer",
-        description: "A stylish beige slim fit blazer for casual events and social gatherings.",
-        imageUrl: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?q=80&w=1974&auto=format&fit=crop",
-        price: "$599",
-        color: "Beige",
-        fit: "Slim Fit",
-      },
-    ],
-    "Regular Fit": [
-      {
-        id: "cas-reg-1",
-        name: "Light Gray Regular Fit Blazer",
-        description: "A comfortable light gray regular fit blazer for casual yet refined occasions.",
-        imageUrl: "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?q=80&w=1974&auto=format&fit=crop",
-        price: "$549",
-        color: "Light Gray",
-        fit: "Regular Fit",
-      },
-    ],
-  },
-}
-
-// Default recommendations if no match is found
-const defaultRecommendations: RecommendationItem[] = [
-  {
-    id: "default-1",
-    name: "Classic Navy Suit",
-    description: "A versatile navy suit that works for almost any occasion.",
-    imageUrl: "https://images.unsplash.com/photo-1593032465175-481ac7f401f0?q=80&w=1780&auto=format&fit=crop",
-    price: "$799",
-    color: "Navy",
-    fit: "Regular Fit",
-  },
-  {
-    id: "default-2",
-    name: "Charcoal Gray Suit",
-    description: "A timeless charcoal gray suit suitable for various events.",
-    imageUrl: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1780&auto=format&fit=crop",
-    price: "$749",
-    color: "Charcoal",
-    fit: "Regular Fit",
-  },
-]
-
+/**
+ * Suggests looks from the lookbook for the chosen occasion.
+ * Rule-based for now: a stand-in until a real AI stylist service is connected.
+ */
 export async function submitStylistForm(formData: StylistFormData): Promise<StylistResult> {
-  try {
-    // Validate form data
-    if (
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.height ||
-      !formData.weight ||
-      !formData.preferredFit ||
-      !formData.occasion
-    ) {
-      return {
-        success: false,
-        error: "All fields are required",
-      }
-    }
+  const firstName = formData.firstName?.trim()
+  const height = Number(formData.height)
+  const weight = Number(formData.weight)
 
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+  if (!firstName || !formData.lastName?.trim()) return { success: false, error: "Please tell us your name." }
+  if (!Number.isFinite(height) || height < 120 || height > 230) return { success: false, error: "Please enter a height between 120 and 230 cm." }
+  if (!Number.isFinite(weight) || weight < 35 || weight > 250) return { success: false, error: "Please enter a weight between 35 and 250 kg." }
+  if (!fits.includes(formData.preferredFit as Fit)) return { success: false, error: "Please choose a preferred fit." }
+  if (!occasions.includes(formData.occasion as Occasion)) return { success: false, error: "Please choose an occasion." }
 
-    // Get recommendations based on occasion and fit
-    let recommendations: RecommendationItem[] = []
+  const occasion = formData.occasion as Occasion
+  const fit = formData.preferredFit as Fit
 
-    if (mockRecommendations[formData.occasion]?.[formData.preferredFit]) {
-      recommendations = mockRecommendations[formData.occasion][formData.preferredFit]
-    } else {
-      // Fallback to default recommendations
-      recommendations = defaultRecommendations
-    }
+  // brief pause so the "styling" state reads as deliberate
+  await new Promise((resolve) => setTimeout(resolve, 900))
 
-    // Revalidate the path to ensure fresh data
-    revalidatePath("/ai-stylist")
+  const matches = looks.filter((l) => l.occasions.includes(occasion)).slice(0, 4)
 
-    return {
-      success: true,
-      message: `Thank you, ${formData.firstName}! Here are your personalized recommendations.`,
-      recommendations,
-    }
-  } catch (error) {
-    console.error("Error submitting stylist form:", error)
-    return {
-      success: false,
-      error: "An error occurred while processing your request. Please try again.",
-    }
+  return {
+    success: true,
+    occasion,
+    fit,
+    message: `${firstName}, here are the looks we'd start with for a ${occasion.toLowerCase()}. Each is cut to measure in a ${fit.toLowerCase()}.`,
+    recommendations: matches.map(({ id, name, category, image, width, height, alt, summary }) => ({
+      id,
+      name,
+      category,
+      image,
+      width,
+      height,
+      alt,
+      summary,
+    })),
   }
 }

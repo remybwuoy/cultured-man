@@ -1,26 +1,26 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { PageLayout } from "@/components/page-layout"
+import { PageHero } from "@/components/site/page-hero"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | The Cultured Man",
+  title: "Privacy policy",
 }
 
 // Placeholder: replace with the business's actual privacy policy.
 export default function PrivacyPage() {
   return (
-    <PageLayout>
-      <div className="container mx-auto px-4 py-8 max-w-3xl text-black">
-        <h1 className="text-3xl md:text-4xl font-bold text-center mb-8">Privacy Policy</h1>
-        <p className="text-gray-700 text-center">
+    <>
+      <PageHero eyebrow="Legal" lines={["Privacy", <em key="p" className="accent">policy.</em>]} />
+      <section aria-label="Privacy policy" className="container pb-32">
+        <p className="max-w-2xl text-lg leading-relaxed text-mute" data-reveal="up">
           Our full privacy policy is being finalised. If you have any questions about how we handle your personal
           information, please{" "}
-          <Link href="/contact" className="underline">
+          <Link href="/contact" className="text-ink underline underline-offset-4">
             contact us
           </Link>
           .
         </p>
-      </div>
-    </PageLayout>
+      </section>
+    </>
   )
 }

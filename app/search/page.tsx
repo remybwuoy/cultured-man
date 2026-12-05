@@ -1,62 +1,67 @@
-"use client"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { PageHero } from "@/components/site/page-hero"
+import { LookCard } from "@/components/look-card"
+import { PillButton } from "@/components/ui/pill-button"
+import { searchLooks } from "@/lib/looks"
 
-import { useSearchParams } from "next/navigation"
-import { Suspense, useMemo } from "react"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
+export const metadata: Metadata = { title: "Search" }
 
-// Mock product data for demonstration
-const mockProducts = [
-  { id: 1, name: "Classic Black Suit", category: "Corporate" },
-  { id: 2, name: "Navy Blue Blazer", category: "Corporate" },
-  { id: 3, name: "White Tuxedo", category: "Bridal" },
-  { id: 4, name: "Gray Pinstripe Suit", category: "Corporate" },
-  { id: 5, name: "Black Tuxedo", category: "Red Carpet" },
-  { id: 6, name: "Beige Summer Suit", category: "Casual" },
-]
+const suggestions = ["Wedding", "Tuxedo", "Navy", "Corporate", "Camel", "Red carpet"]
 
-export default function SearchPage() {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 pt-24 pb-16">
-        <Suspense fallback={null}>
-          <SearchResults />
-        </Suspense>
-      </main>
-      <Footer />
-    </div>
-  )
-}
-
-function SearchResults() {
-  const searchParams = useSearchParams()
-  const query = (searchParams.get("q") || "").trim()
-
-  const results = useMemo(() => {
-    if (!query) return []
-    const q = query.toLowerCase()
-    return mockProducts.filter(
-      (product) => product.name.toLowerCase().includes(q) || product.category.toLowerCase().includes(q),
-    )
-  }, [query])
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const raw = (await searchParams).q
+  const query = (Array.isArray(raw) ? raw[0] : raw ?? "").trim()
+  const results = searchLooks(query)
 
   return (
-        <div className="container mx-auto px-4 text-black">
-          <h1 className="text-2xl font-bold mb-6">Search Results for: {query}</h1>
+    <>
+      <PageHero
+        eyebrow={query ? `${results.length} ${results.length === 1 ? "look" : "looks"} found` : "Search"}
+        lines={
+          query
+            ? [
+                "Results for",
+                <>
+                  <em className="accent">&ldquo;{query}&rdquo;</em>
+                </>,
+              ]
+            : ["Search the", <em key="c" className="accent">collection.</em>]
+        }
+      />
 
-          {results.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {results.map((product) => (
-                <div key={product.id} className="border p-4 rounded">
-                  <h2 className="text-lg font-semibold">{product.name}</h2>
-                  <p className="text-sm text-gray-600">Category: {product.category}</p>
-                </div>
+      <section aria-label="Search results" className="container pb-32 md:pb-44">
+        {results.length > 0 ? (
+          <div className="grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+            {results.map((look, i) => (
+              <div key={look.id} data-reveal="up" data-reveal-delay={String((i % 3) * 0.08)}>
+                <LookCard look={look} priority={i < 3} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="max-w-2xl" data-reveal="up">
+            <p className="text-lg leading-relaxed text-mute">
+              {query ? "Nothing in the collection matches that yet. Try one of these, or ask us directly." : "Try one of these:"}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {suggestions.map((s) => (
+                <Link
+                  key={s}
+                  href={`/search?q=${encodeURIComponent(s)}`}
+                  className="rounded-full border border-ink/20 px-5 py-2.5 text-sm transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+                >
+                  {s}
+                </Link>
               ))}
             </div>
-          ) : (
-            <p>No products found matching your search.</p>
-          )}
-        </div>
+            <div className="mt-12 flex flex-wrap gap-3">
+              <PillButton href="/lookbook" label="Browse the lookbook" arrow />
+              <PillButton href="/contact" label="Ask us" variant="ghost" />
+            </div>
+          </div>
+        )}
+      </section>
+    </>
   )
 }
