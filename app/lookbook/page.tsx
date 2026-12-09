@@ -16,6 +16,7 @@ export default async function LookbookPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHero
+        decor="cloth"
         eyebrow="Lookbook"
         lines={[
           "Find your",

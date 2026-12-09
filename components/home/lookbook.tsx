@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SectionObjects } from "@/components/motion/floating-sets"
 import Image from "next/image"
 import { looks, type Look } from "@/lib/looks"
 import { PillButton } from "@/components/ui/pill-button"
@@ -45,7 +46,8 @@ export function Lookbook() {
     <section aria-labelledby="lookbook-title" className="on-dark px-3 md:px-5">
       <div className="overflow-hidden rounded-[32px] bg-ink text-paper md:rounded-[44px]">
         <div className="grid lg:h-[52rem] lg:grid-cols-[1fr_1.15fr]">
-          <div className="flex flex-col justify-between gap-12 p-8 md:p-14 lg:p-16">
+          <div className="relative isolate flex flex-col justify-between gap-12 p-8 md:p-14 lg:p-16">
+            <SectionObjects set="dark" />
             <p className="eyebrow text-paper/60" data-reveal="fade">
               06 · Lookbook
             </p>

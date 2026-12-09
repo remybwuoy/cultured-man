@@ -15,6 +15,7 @@ import { Highlight } from "@/components/search/highlight"
 import { ThemeToggle } from "@/components/site/theme-toggle"
 
 const nav = [
+  { href: "/", label: "Home" },
   { href: "/lookbook", label: "Lookbook" },
   { href: "/ai-stylist", label: "AI stylist" },
   { href: "/about", label: "About" },
@@ -29,6 +30,8 @@ export function Header() {
   const { navigate } = usePageTransition()
   const barRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const stitchRef = useRef<HTMLSpanElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -64,6 +67,29 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+
+  // Stitched indicator under the desktop nav: it rests under the current page's link and glides
+  // to whichever link is hovered or focused, then back.
+  const stitchTo = useCallback((link: HTMLElement | null, instant = false) => {
+    const stitch = stitchRef.current
+    if (!stitch) return
+    const vars = link
+      ? { x: link.offsetLeft, width: link.offsetWidth, autoAlpha: 1 }
+      : { autoAlpha: 0 }
+    if (instant || !motionAllowed()) gsap.set(stitch, vars)
+    else gsap.to(stitch, { ...vars, duration: 0.7, ease: "expo.out", overwrite: "auto" })
+  }, [])
+  const currentLink = () => navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null
+  const placed = useRef(false)
+  useEffect(() => {
+    stitchTo(currentLink(), !placed.current)
+    placed.current = true
+    // fonts can change the links' widths after first paint
+    document.fonts?.ready.then(() => stitchTo(currentLink(), true))
+    const onResize = () => stitchTo(currentLink(), true)
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [pathname, stitchTo])
 
   // Reading progress line.
   useEffect(() => {
@@ -192,22 +218,46 @@ export function Header() {
                 <Image src="/images/brand/mark-dark.png" alt="" width={38} height={47} className="h-8 w-auto dark:hidden md:h-9" priority />
                 <Image src="/images/brand/mark-light.png" alt="" width={38} height={47} className="hidden h-8 w-auto dark:block md:h-9" priority />
               </span>
-              <span className="font-display text-[0.95rem] font-semibold uppercase tracking-[0.22em] max-sm:hidden">
+              <span className="whitespace-nowrap font-display text-[0.95rem] font-semibold uppercase tracking-[0.22em] max-sm:hidden lg:max-xl:hidden">
                 The Cultured Man
               </span>
             </Link>
 
-            <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
-              {nav.map((item) => (
-                <Link prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className="link-ul text-[0.8rem] font-semibold uppercase tracking-[0.16em]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <nav
+              ref={navRef}
+              aria-label="Main"
+              onPointerLeave={() => stitchTo(currentLink())}
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && stitchTo(currentLink())}
+              className="group/nav relative hidden items-center gap-7 lg:flex xl:gap-9"
+            >
+              {nav.map((item) => {
+                const active = isActive(item.href)
+                return (
+                  <Link
+                    prefetch={false}
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    onPointerEnter={(e) => stitchTo(e.currentTarget)}
+                    onFocus={(e) => stitchTo(e.currentTarget)}
+                    className={cn(
+                      "group relative block shrink-0 overflow-hidden whitespace-nowrap py-1 text-[0.8rem] font-semibold uppercase tracking-[0.16em] transition-colors duration-500",
+                      active ? "text-ink" : "text-ink/60 hover:text-ink",
+                    )}
+                  >
+                    {/* the label rolls up and a camel copy rolls in from below */}
+                    <span className="block transition-transform duration-500 ease-expo group-hover:-translate-y-full">{item.label}</span>
+                    <span aria-hidden="true" className="absolute inset-x-0 top-full block py-1 text-camel-deep transition-transform duration-500 ease-expo group-hover:-translate-y-full">
+                      {item.label}
+                    </span>
+                  </Link>
+                )
+              })}
+              <span
+                ref={stitchRef}
+                aria-hidden="true"
+                className="stitch pointer-events-none invisible absolute -bottom-1 left-0 h-[2px] w-0 text-camel-deep opacity-0 group-hover/nav:[animation-play-state:running]"
+              />
             </nav>
 
             <div className="flex items-center gap-1.5">
@@ -248,16 +298,38 @@ export function Header() {
         aria-hidden={!menuOpen}
       >
         <nav aria-label="Mobile" className="flex flex-col gap-1">
-          {[{ href: "/", label: "Home" }, ...nav].map((item, i) => (
-            <Link prefetch={false} key={item.href} href={item.href} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1} className="group flex items-baseline gap-4">
-              <span className="w-7 font-sans text-xs text-paper/40">{String(i + 1).padStart(2, "0")}</span>
-              <span className="mask">
-                <span className="font-display text-[clamp(2.5rem,11vw,5rem)] font-medium leading-[1.05] tracking-tight transition-colors group-hover:text-camel-light">
-                  {item.label}
+          {nav.map((item, i) => {
+            const active = isActive(item.href)
+            return (
+              <Link
+                prefetch={false}
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                tabIndex={menuOpen ? 0 : -1}
+                aria-current={active ? "page" : undefined}
+                className="group flex items-baseline gap-4"
+              >
+                <span className={cn("w-7 font-sans text-xs transition-colors", active ? "text-camel-light" : "text-paper/40")}>{String(i + 1).padStart(2, "0")}</span>
+                <span className="mask">
+                  <span
+                    className={cn(
+                      "font-display text-[clamp(2.5rem,11vw,5rem)] font-medium leading-[1.05] tracking-tight transition-[color,transform] duration-500 ease-expo group-hover:translate-x-2 group-hover:text-camel-light",
+                      active && "text-camel-light",
+                    )}
+                  >
+                    {item.label}
+                  </span>
                 </span>
-              </span>
-            </Link>
-          ))}
+                {active && (
+                  <span className="mb-[0.6em] flex items-center gap-2 self-end text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-paper/50">
+                    <span className="stitch block h-[2px] w-8 text-camel-light [animation-play-state:running]" aria-hidden="true" />
+                    You&apos;re here
+                  </span>
+                )}
+              </Link>
+            )
+          })}
         </nav>
         <div className="mt-auto flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div data-menu-foot className="space-y-1 text-sm text-paper/70">

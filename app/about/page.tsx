@@ -38,6 +38,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
+        decor="cloth"
         eyebrow="About us"
         lines={[
           "Elegance,",

@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { PillButton } from "@/components/ui/pill-button"
 import { contact } from "@/lib/site"
+import { SectionObjects } from "@/components/motion/floating-sets"
 
 const columns = [
   {
@@ -27,7 +28,8 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="on-dark relative overflow-hidden bg-ink text-paper">
+    <footer className="on-dark relative isolate overflow-hidden bg-ink text-paper">
+      <SectionObjects set="footer" />
       <div className="container pb-10 pt-24 md:pt-32">
         {/* Closing call to action */}
         <div className="flex flex-col gap-10 border-b border-paper/15 pb-16 md:flex-row md:items-end md:justify-between md:pb-24">
@@ -68,7 +70,9 @@ export function Footer() {
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link prefetch={false} href={l.href} className="link-ul text-[0.95rem] text-paper/85 hover:text-paper">
+                    <Link prefetch={false} href={l.href} className="group/fl inline-flex items-center text-[0.95rem] text-paper/85 transition-colors hover:text-paper">
+                      {/* a thread draws in and nudges the label along */}
+                      <span className="stitch mr-0 block h-[2px] w-0 text-camel-light transition-[width,margin] duration-500 ease-expo group-hover/fl:mr-3 group-hover/fl:w-5 group-hover/fl:[animation-play-state:running]" aria-hidden="true" />
                       {l.label}
                     </Link>
                   </li>

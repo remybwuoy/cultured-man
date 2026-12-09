@@ -196,6 +196,14 @@ html.lenis, html.lenis body { height: auto; }
 
 /* --------------------------------------------------------- motion helpers */
 
+/* A row of stitches in the current colour; it marches along while its animation is running. */
+.stitch {
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
+  background-size: 20px 100%;
+  animation: stitch-march 0.9s linear infinite paused;
+}
+@keyframes stitch-march { to { background-position: 20px 0; } }
+
 /* Idle drift for floating objects (two out-of-phase axes) */
 .drift {
   animation: drift-x var(--dx, 12s) ease-in-out infinite alternate, drift-y var(--dy, 15s) ease-in-out infinite alternate;
@@ -245,7 +253,7 @@ html.has-cursor input, html.has-cursor textarea, html.has-cursor select { cursor
 .js-motion [data-curtain] { transform: translateY(0); visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift, .spin-slow, .marquee-track, .vmarquee { animation: none !important; }
+  .drift, .spin-slow, .marquee-track, .vmarquee, .stitch { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 

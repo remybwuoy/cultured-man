@@ -6,8 +6,9 @@ import { gsap, pointerFx } from "@/lib/motion"
 /**
  * Custom cursor for fine pointers: a golden needle whose tip is the pointer, trailing a thread
  * that hangs and swings (a little rope simulation). The needle leans into movement, jabs on
- * click, rings its tip over links and buttons, and over anything with `data-cursor-label="View"`
- * shows that label beside it. Hidden for touch and reduced motion.
+ * click (leaving a little cross-stitch where it went in), rings its tip over links and buttons,
+ * and over anything with `data-cursor-label="View"` shows that label beside it. Hidden for touch
+ * and reduced motion.
  */
 
 // Needle geometry in its own 48×48 box: tip at TIP, eye near the far end.
@@ -162,8 +163,22 @@ export function Cursor() {
       shown = false
       gsap.to(layer, { opacity: 0, duration: 0.3 })
     }
+    // A cross-stitch left where the needle went in; it pops, then fades.
+    const stitchMark = (x: number, y: number) => {
+      const mark = document.createElement("div")
+      mark.className = "absolute left-0 top-0 -ml-[7px] -mt-[7px] size-[14px]"
+      mark.innerHTML =
+        '<svg viewBox="0 0 14 14" width="14" height="14"><path d="M2 2L12 12M12 2L2 12" stroke="#B88A57" stroke-width="2" stroke-linecap="round"/></svg>'
+      layer.insertBefore(mark, layer.firstChild)
+      gsap
+        .timeline({ onComplete: () => mark.remove() })
+        .fromTo(mark, { x, y, scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.35, ease: "back.out(3)" })
+        .to(mark, { scale: 0.5, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 0.45)
+    }
+
     // a quick stitch: the needle jabs in and springs back
-    const down = () => {
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") stitchMark(e.clientX, e.clientY)
       setScale(0.82, 0.12)
       gsap.to(ring, { overwrite: "auto", scale: "-=0.2", duration: 0.12 })
     }

@@ -13,6 +13,7 @@ export default function AiStylistPage() {
   return (
     <>
       <PageHero
+        decor="notions"
         eyebrow="AI stylist"
         lines={[
           "Your personal",
