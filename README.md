@@ -40,7 +40,7 @@ In production, set `NEXT_PUBLIC_SITE_URL` to the live address (e.g. `https://exa
   - `/search?q=…` — live search over looks and pages
 - `app/actions/` — server actions (AI stylist; rule-based suggestions from the lookbook for now)
 - `components/home/` — home page sections
-- `components/site/` — header, footer, page hero
+- `components/site/` — header, footer, back-to-top button, page hero
 - `components/motion/` — animation system (see below)
 - `lib/looks.ts` — **the lookbook**: every outfit's name, photo, copy and search tags, plus contact details. Adding a look here adds its page.
 - `lib/atelier.ts` — the made-to-measure steps and the appointment types offered on `/book`

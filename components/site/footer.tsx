@@ -1,12 +1,6 @@
-"use client"
-
-import { useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowUp } from "lucide-react"
 import { PillButton } from "@/components/ui/pill-button"
-import { useMagnetic } from "@/components/motion/use-magnetic"
-import { scrollToTarget } from "@/lib/motion"
 import { contact } from "@/lib/site"
 
 const columns = [
@@ -32,9 +26,6 @@ const columns = [
 ]
 
 export function Footer() {
-  const topRef = useRef<HTMLButtonElement>(null)
-  useMagnetic(topRef, 0.4)
-
   return (
     <footer className="on-dark relative overflow-hidden bg-ink text-paper">
       <div className="container pb-10 pt-24 md:pt-32">
@@ -121,20 +112,8 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="mt-8 flex flex-col-reverse items-center justify-between gap-6 text-xs text-paper/50 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} The Cultured Man. All rights reserved.</p>
-          <button
-            ref={topRef}
-            type="button"
-            onClick={() => scrollToTarget(0)}
-            className="group flex items-center gap-3 uppercase tracking-[0.2em] text-paper/70 hover:text-paper"
-          >
-            Back to top
-            <span data-magnetic-inner className="grid size-11 place-items-center rounded-full border border-paper/25 transition-colors group-hover:bg-paper group-hover:text-ink">
-              <ArrowUp className="size-4" />
-            </span>
-          </button>
-        </div>
+        {/* left-aligned: the floating back-to-top button sits in the right corner */}
+        <p className="mt-8 pr-16 text-xs text-paper/50">&copy; {new Date().getFullYear()} The Cultured Man. All rights reserved.</p>
       </div>
     </footer>
   )

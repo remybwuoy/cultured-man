@@ -33,7 +33,6 @@ export function Header() {
   const searchRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [scrolled, setScrolled] = useState(false)
-  const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -58,17 +57,9 @@ export function Header() {
   )
   const hasQuery = engine !== null && deferredQuery.trim().length > 0
 
-  // Solid bar after the top of the page; hide on scroll down, show on scroll up.
+  // The bar stays in view all the way down; it turns solid after the top of the page.
   useEffect(() => {
-    let last = window.scrollY
-    const onScroll = () => {
-      const y = window.scrollY
-      setScrolled(y > 40)
-      if (Math.abs(y - last) > 6) {
-        setHidden(y > last && y > 240)
-        last = y
-      }
-    }
+    const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
@@ -185,19 +176,14 @@ export function Header() {
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-transform duration-700 ease-expo",
-          hidden && !menuOpen && !searchOpen && "-translate-y-[130%]",
-        )}
-      >
+      <header className="fixed inset-x-0 top-0 z-50">
         <div className="container pt-3 md:pt-4">
           <div
             ref={barRef}
             className={cn(
               "flex h-16 items-center justify-between gap-4 rounded-full pl-5 pr-2 transition-all duration-700 ease-expo md:h-[4.5rem] md:pl-7",
               scrolled || menuOpen
-                ? "border border-ink/10 bg-paper/80 shadow-[0_20px_50px_-30px_rgba(18,16,14,0.45)] backdrop-blur-xl"
+                ? "border border-ink/10 bg-paper/90 shadow-[0_20px_50px_-30px_rgba(18,16,14,0.45)] backdrop-blur-xl"
                 : "border border-transparent bg-transparent",
             )}
           >
