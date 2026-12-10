@@ -2,11 +2,12 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import { PageHero } from "@/components/site/page-hero"
 import { StylistForm } from "@/components/stylist-form"
+import { FittingRoom } from "@/components/fitting-room/fitting-room"
 import { FloatingField, MeasuringTape, SewingButton, NeedleThread } from "@/components/motion/tailor-objects"
 
 export const metadata: Metadata = {
   title: "AI stylist",
-  description: "Tell us about you and the occasion, and our AI stylist will suggest looks to start from.",
+  description: "Dress a 3D figure in our virtual fitting room, or tell us about you and the occasion and our AI stylist will suggest looks to start from.",
 }
 
 export default function AiStylistPage() {
@@ -22,6 +23,8 @@ export default function AiStylistPage() {
         ]}
         lede="True style goes beyond a well-tailored suit: it's about expressing confidence, sophistication and individuality. Tell us a little about you and we'll suggest where to begin."
       />
+
+      <FittingRoom />
 
       <section aria-label="Stylist questionnaire" className="container pb-24 md:pb-36">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.6fr] lg:gap-24">

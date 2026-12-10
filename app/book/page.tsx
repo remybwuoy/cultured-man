@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Request a consultation, fitting or wedding-party appointment at The Cultured Man atelier.",
 }
 
-type Search = { look?: string | string[]; type?: string | string[] }
+type Search = { look?: string | string[]; type?: string | string[]; note?: string | string[] }
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 
 export default async function BookPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -46,7 +46,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         </div>
       </PageHero>
       <section aria-label="Appointment request" className="container pb-32 md:pb-44">
-        <BookingForm mode={mode} initialLook={first(params.look)} initialType={type} />
+        <BookingForm mode={mode} initialLook={first(params.look)} initialType={type} initialNote={first(params.note)?.slice(0, 500)} />
       </section>
     </>
   )

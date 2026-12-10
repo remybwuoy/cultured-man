@@ -7,6 +7,7 @@ Marketing website for The Cultured Man, a luxury menswear and bespoke tailoring 
 - Next.js 15 (App Router), React 19, TypeScript
 - Tailwind CSS 3 (+ a few shadcn/ui primitives)
 - GSAP + ScrollTrigger for animation, Lenis for smooth scrolling
+- three.js with React Three Fiber and drei for the 3D fitting room
 - Fonts: Urbanist (display) and Montserrat (body), via `next/font`
 
 ## Getting started
@@ -79,6 +80,21 @@ Declarative, so most pages need no animation code:
 
 Everything respects `prefers-reduced-motion`, and an inline script in `app/layout.tsx` makes sure content is
 never left hidden if JavaScript is slow or fails.
+
+## Virtual fitting room
+
+The AI stylist page opens with a 3D fitting room (`components/fitting-room/`): a faceless black
+mannequin, female or male, dressed in a top and a skirt (female) or trousers (male). Each garment's
+length, fit, sleeves and colour can be changed, and the figure turns by dragging or with the
+Front, Side and Back buttons. "Book this look" opens `/book` with the outfit as a note.
+
+- `lib/fitting-room.ts` holds the options (lengths, fits, colours) and the outfit summary; add a
+  colour to `palette` or an option to a list there.
+- `geometry.ts` builds the bodies and clothes in code as surfaces of revolution, so every option
+  is a number and changes animate. There are no 3D model files yet. Real ones (`.glb`) can later
+  replace the generated shapes in `stage.tsx`.
+- `stage.tsx` is the three.js scene (React Three Fiber). It is only downloaded when the fitting
+  room nears the screen, and stops animating while it is off screen.
 
 ## Booking and forms
 
