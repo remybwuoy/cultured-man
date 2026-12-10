@@ -1,12 +1,14 @@
 import { LookCard } from "@/components/look-card"
 import { PillButton } from "@/components/ui/pill-button"
 import { looks } from "@/lib/looks"
+import { SectionObjects } from "@/components/motion/floating-sets"
 
 const ceremonial = looks.filter((l) => l.category === "Ceremonial")
 
 export function Collection() {
   return (
-    <section id="collection" aria-labelledby="collection-title" className="container py-24 md:py-36">
+    <section id="collection" aria-labelledby="collection-title" className="container relative isolate py-24 md:py-36">
+      <SectionObjects set="collection" />
       <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-end">
         <div>
           <p className="eyebrow" data-reveal="fade">

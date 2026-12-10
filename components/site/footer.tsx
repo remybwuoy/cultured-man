@@ -1,13 +1,8 @@
-"use client"
-
-import { useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowUp } from "lucide-react"
 import { PillButton } from "@/components/ui/pill-button"
-import { useMagnetic } from "@/components/motion/use-magnetic"
-import { scrollToTarget } from "@/lib/motion"
 import { contact } from "@/lib/site"
+import { SectionObjects } from "@/components/motion/floating-sets"
 
 const columns = [
   {
@@ -32,11 +27,9 @@ const columns = [
 ]
 
 export function Footer() {
-  const topRef = useRef<HTMLButtonElement>(null)
-  useMagnetic(topRef, 0.4)
-
   return (
-    <footer className="on-dark relative overflow-hidden bg-ink text-paper">
+    <footer className="on-dark relative isolate overflow-hidden bg-ink text-paper">
+      <SectionObjects set="footer" />
       <div className="container pb-10 pt-24 md:pt-32">
         {/* Closing call to action */}
         <div className="flex flex-col gap-10 border-b border-paper/15 pb-16 md:flex-row md:items-end md:justify-between md:pb-24">
@@ -77,7 +70,9 @@ export function Footer() {
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link prefetch={false} href={l.href} className="link-ul text-[0.95rem] text-paper/85 hover:text-paper">
+                    <Link prefetch={false} href={l.href} className="group/fl inline-flex items-center text-[0.95rem] text-paper/85 transition-colors hover:text-paper">
+                      {/* a thread draws in and nudges the label along */}
+                      <span className="stitch mr-0 block h-[2px] w-0 text-camel-light transition-[width,margin] duration-500 ease-expo group-hover/fl:mr-3 group-hover/fl:w-5 group-hover/fl:[animation-play-state:running]" aria-hidden="true" />
                       {l.label}
                     </Link>
                   </li>
@@ -121,20 +116,8 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="mt-8 flex flex-col-reverse items-center justify-between gap-6 text-xs text-paper/50 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} The Cultured Man. All rights reserved.</p>
-          <button
-            ref={topRef}
-            type="button"
-            onClick={() => scrollToTarget(0)}
-            className="group flex items-center gap-3 uppercase tracking-[0.2em] text-paper/70 hover:text-paper"
-          >
-            Back to top
-            <span data-magnetic-inner className="grid size-11 place-items-center rounded-full border border-paper/25 transition-colors group-hover:bg-paper group-hover:text-ink">
-              <ArrowUp className="size-4" />
-            </span>
-          </button>
-        </div>
+        {/* left-aligned: the floating back-to-top button sits in the right corner */}
+        <p className="mt-8 pr-16 text-xs text-paper/50">&copy; {new Date().getFullYear()} The Cultured Man. All rights reserved.</p>
       </div>
     </footer>
   )

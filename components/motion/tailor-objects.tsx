@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react"
-import { gsap, pointerFx } from "@/lib/motion"
+import { gsap, ScrollTrigger, motionAllowed, pointerFx, whenCurtainOpen } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 /* ------------------------------------------------------------------ objects */
@@ -185,6 +185,33 @@ export function Chalk() {
   )
 }
 
+export function Thimble() {
+  const id = useId().replace(/:/g, "")
+  return (
+    <svg viewBox="0 0 100 110" className="h-full w-full overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id={`th-${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8F8A83" />
+          <stop offset="0.35" stopColor="#ECE7E0" />
+          <stop offset="0.7" stopColor="#B4AEA6" />
+          <stop offset="1" stopColor="#7A746D" />
+        </linearGradient>
+      </defs>
+      {/* body: a tapered cup with a domed top */}
+      <path d="M22 96 L28 30 Q30 8 50 8 Q70 8 72 30 L78 96 Z" fill={`url(#th-${id})`} />
+      {/* dimples */}
+      {Array.from({ length: 5 }, (_, row) =>
+        Array.from({ length: 5 }, (_, col) => (
+          <circle key={`${row}-${col}`} cx={34 + col * 8 + (row % 2) * 4} cy={22 + row * 11} r="1.9" fill="#5E5852" opacity="0.45" />
+        )),
+      )}
+      {/* rolled rim */}
+      <rect x="17" y="88" width="66" height="13" rx="6.5" fill="#B88A57" />
+      <rect x="17" y="88" width="66" height="4" rx="2" fill="#fff" opacity="0.3" />
+    </svg>
+  )
+}
+
 /* ------------------------------------------------------------------ field */
 
 export type FloatingItem = {
@@ -204,24 +231,38 @@ export type FloatingItem = {
 }
 
 const PARALLAX = { 1: 34, 2: 20, 3: 10 } as const
+/** how far each depth travels against the scroll, in px either side */
+const SCROLL_TRAVEL = { 1: 90, 2: 55, 3: 25 } as const
+/** how close the pointer gets before an object shies away, beyond the object's own radius */
+const REPEL_REACH = 120
+const REPEL_PUSH = 46
 
 /**
- * A layer of floating objects: each drifts on its own, follows the pointer by depth,
- * and pops in when `intro` is called. Parents can scatter `.frag` elements on scroll
- * using their `data-out` vectors.
+ * A layer of floating objects. Each drifts on its own, follows the pointer by depth and
+ * shies away (with a little spin) when the pointer comes close. Optionally they pop in when
+ * the field scrolls into view (`appear`) and travel against the scroll by depth (`scroll`).
+ * Parents can scatter `.frag` elements on scroll using their `data-out` vectors (the hero
+ * does), so leave `scroll` off there.
  */
 export function FloatingField({
   items,
   className,
   pointerTarget,
+  appear = false,
+  scroll = false,
 }: {
   items: FloatingItem[]
   className?: string
   /** element whose pointer movement drives the parallax (defaults to the window) */
   pointerTarget?: React.RefObject<HTMLElement | null>
+  /** pop the objects in, one by one, when the field scrolls into view */
+  appear?: boolean
+  /** objects travel against the scroll, nearer ones further */
+  scroll?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
 
+  // Pointer: depth parallax plus a repel from the pointer.
   useEffect(() => {
     const root = ref.current
     if (!root || !pointerFx()) return
@@ -229,24 +270,97 @@ export function FloatingField({
       const par = frag.querySelector<HTMLElement>(".par")!
       const d = PARALLAX[(Number(frag.dataset.depth) || 2) as 1 | 2 | 3]
       return {
+        frag,
         d,
+        rect: null as DOMRect | null,
         x: gsap.quickTo(par, "x", { duration: 1.3, ease: "power3" }),
         y: gsap.quickTo(par, "y", { duration: 1.3, ease: "power3" }),
+        r: gsap.quickTo(par, "rotation", { duration: 1.6, ease: "power3" }),
       }
     })
-    const target: HTMLElement | Window = pointerTarget?.current ?? window
+    // Object positions are measured at most once per scroll/resize, not on every move.
+    let stale = true
+    const markStale = () => (stale = true)
+    const area = pointerTarget?.current ?? null
+    const target: HTMLElement | Window = area ?? window
     const move = (e: Event) => {
       const { clientX, clientY } = e as PointerEvent
+      const box = root.getBoundingClientRect()
+      if (box.bottom < 0 || box.top > window.innerHeight) return
+      if (stale) {
+        pars.forEach((p) => (p.rect = p.frag.getBoundingClientRect()))
+        stale = false
+      }
       const nx = clientX / window.innerWidth - 0.5
       const ny = clientY / window.innerHeight - 0.5
       pars.forEach((p) => {
-        p.x(-nx * p.d)
-        p.y(-ny * p.d)
+        let rx = 0
+        let ry = 0
+        const r = p.rect!
+        const dx = r.left + r.width / 2 - clientX
+        const dy = r.top + r.height / 2 - clientY
+        const dist = Math.hypot(dx, dy) || 1
+        const reach = Math.max(r.width, r.height) / 2 + REPEL_REACH
+        if (dist < reach) {
+          const f = (1 - dist / reach) ** 2 * REPEL_PUSH
+          rx = (dx / dist) * f
+          ry = (dy / dist) * f
+        }
+        p.x(-nx * p.d + rx)
+        p.y(-ny * p.d + ry)
+        p.r(rx * 0.6)
       })
     }
+    const leave = () => pars.forEach((p) => (p.x(0), p.y(0), p.r(0)))
     target.addEventListener("pointermove", move)
-    return () => target.removeEventListener("pointermove", move)
+    area?.addEventListener("pointerleave", leave)
+    window.addEventListener("scroll", markStale, { passive: true })
+    window.addEventListener("resize", markStale)
+    return () => {
+      target.removeEventListener("pointermove", move)
+      area?.removeEventListener("pointerleave", leave)
+      window.removeEventListener("scroll", markStale)
+      window.removeEventListener("resize", markStale)
+    }
   }, [pointerTarget])
+
+  // Scroll: pop in on arrival, then travel against the scroll by depth.
+  useEffect(() => {
+    const root = ref.current
+    if (!root || !motionAllowed() || (!appear && !scroll)) return
+    const frags = Array.from(root.querySelectorAll<HTMLElement>(".frag"))
+    const pops = frags.map((f) => f.querySelector<HTMLElement>(".pop")!)
+    const triggers: ScrollTrigger[] = []
+    if (appear) gsap.set(pops, { scale: 0, rotation: -50, autoAlpha: 0 })
+    const cancel = whenCurtainOpen(() => {
+      if (appear) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: root,
+            start: "top 85%",
+            once: true,
+            onEnter: () =>
+              gsap.to(pops, { scale: 1, rotation: 0, autoAlpha: 1, duration: 1.2, ease: "back.out(1.9)", stagger: { each: 0.09, from: "random" } }),
+          }),
+        )
+      }
+      if (scroll) {
+        frags.forEach((frag) => {
+          const travel = SCROLL_TRAVEL[(Number(frag.dataset.depth) || 2) as 1 | 2 | 3]
+          const tween = gsap.fromTo(
+            frag,
+            { y: travel },
+            { y: -travel, ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: 0.6 } },
+          )
+          if (tween.scrollTrigger) triggers.push(tween.scrollTrigger)
+        })
+      }
+    })
+    return () => {
+      cancel()
+      triggers.forEach((t) => t.kill())
+    }
+  }, [appear, scroll])
 
   return (
     <div ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute inset-0", className)}>
@@ -259,19 +373,21 @@ export function FloatingField({
           data-out={(it.out ?? [0, -1]).join(",")}
         >
           <div className="par h-full w-full will-change-transform">
-            <div
-              className={cn(
-                "drift h-full w-full",
-                it.depth === 2 && "blur-[1px]",
-                it.depth === 3 && "opacity-80 blur-[2.5px]",
-              )}
-              style={{ "--dx": it.dx ?? "12s", "--dy": it.dy ?? "15s" } as CSSProperties}
-            >
+            <div className="pop h-full w-full">
               <div
-                className="h-full w-full [filter:drop-shadow(0_22px_26px_rgba(58,42,32,0.28))]"
-                style={{ transform: `rotate(${it.rotate ?? 0}deg)` }}
+                className={cn(
+                  "drift h-full w-full",
+                  it.depth === 2 && "blur-[1px]",
+                  it.depth === 3 && "opacity-80 blur-[2.5px]",
+                )}
+                style={{ "--dx": it.dx ?? "12s", "--dy": it.dy ?? "15s" } as CSSProperties}
               >
-                {it.node}
+                <div
+                  className="h-full w-full [filter:drop-shadow(0_22px_26px_rgba(58,42,32,0.28))]"
+                  style={{ transform: `rotate(${it.rotate ?? 0}deg)` }}
+                >
+                  {it.node}
+                </div>
               </div>
             </div>
           </div>

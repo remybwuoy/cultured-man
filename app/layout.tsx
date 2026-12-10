@@ -4,6 +4,7 @@ import { Montserrat, Urbanist } from "next/font/google"
 import "./globals.css"
 import { Header } from "@/components/site/header"
 import { Footer } from "@/components/site/footer"
+import { BackToTop } from "@/components/site/back-to-top"
 import { PageTransition } from "@/components/motion/page-transition"
 import { SmoothScroll } from "@/components/motion/smooth-scroll"
 import { RevealController } from "@/components/motion/reveal-controller"
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <BackToTop />
         </PageTransition>
         <SmoothScroll />
         <RevealController />

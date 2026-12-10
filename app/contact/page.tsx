@@ -23,6 +23,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
+        decor="notions"
         eyebrow="Contact"
         lines={[
           <>

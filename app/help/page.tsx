@@ -20,6 +20,7 @@ export default function HelpPage() {
   return (
     <>
       <PageHero
+        decor="notions"
         eyebrow="Help & information"
         lines={[
           "How can we",

@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { SectionObjects } from "@/components/motion/floating-sets"
 import { gsap, useGSAP, motionAllowed } from "@/lib/motion"
 import { PillButton } from "@/components/ui/pill-button"
 import { processSteps as steps } from "@/lib/atelier"
@@ -31,7 +32,8 @@ export function Process() {
   return (
     <section ref={ref} id="process" aria-labelledby="process-title" className="container py-24 md:py-36">
       <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <div className="relative isolate lg:sticky lg:top-32 lg:self-start">
+          <SectionObjects set="process" />
           <p className="eyebrow" data-reveal="fade">
             05 · The process
           </p>
