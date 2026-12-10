@@ -45,17 +45,23 @@ const sentence = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).
 
 /* ------------------------------------------------------------------ form */
 
-type Props = { mode: BookingMode; initialLook?: string; initialType?: AppointmentType }
+type Props = {
+  mode: BookingMode
+  initialLook?: string
+  initialType?: AppointmentType
+  /** prefills "Anything we should know?", e.g. an outfit put together in the fitting room */
+  initialNote?: string
+}
 
 /**
  * Booking. How it books depends on the provider configured on the server (lib/booking/config.ts):
  * live slots from a connected Google Calendar, an embedded Calendly or Google booking page, or an
  * emailed request when no calendar is connected.
  */
-export function BookingForm({ mode, initialLook, initialType }: Props) {
+export function BookingForm({ mode, initialLook, initialType, initialNote }: Props) {
   const [type, setType] = useState<AppointmentType | "">(initialType ?? "")
   const [lookId, setLookId] = useState(getLook(initialLook ?? "") ? initialLook! : "")
-  const [details, setDetails] = useState<Details>({ name: "", email: "", phone: "", notes: "" })
+  const [details, setDetails] = useState<Details>({ name: "", email: "", phone: "", notes: initialNote ?? "" })
   // email requests
   const [date, setDate] = useState("")
   const [time, setTime] = useState<TimeWindow | "">("")
