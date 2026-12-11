@@ -72,7 +72,7 @@ export function FittingRoom() {
     }
   }, [])
 
-  // Follow the site's theme (the plinth and lights change with it) and reduced motion.
+  // Follow the site's theme (the plate and lights change with it) and reduced motion.
   useEffect(() => {
     const root = document.documentElement
     const sync = () => setDark(root.classList.contains("dark"))

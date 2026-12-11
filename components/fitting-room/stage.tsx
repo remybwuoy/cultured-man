@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei"
-import { Color, DoubleSide, MeshPhysicalMaterial, type BufferGeometry, type Group, type Mesh } from "three"
+import { CanvasTexture, Color, DoubleSide, MeshPhysicalMaterial, type BufferGeometry, type Group, type Mesh } from "three"
 import { bottomFor, type Body, type Outfit } from "@/lib/fitting-room"
 import {
   mannequinParts,
@@ -19,7 +19,7 @@ import {
 } from "./geometry"
 
 /*
- * The 3D fitting room: a faceless black mannequin on a plinth, dressed from `outfit`. Garments
+ * The 3D fitting room: a faceless matte black mannequin on a metal plate, dressed from `outfit`. Garments
  * animate between settings (they unroll when put on and roll up when taken off), colours blend,
  * and the figure turns on a turntable: drag to spin, it drifts on its own while idle, and
  * `view()` turns it to face a given way.
@@ -27,7 +27,12 @@ import {
 
 export type StageHandle = { view: (angle: number) => void }
 
-type Drag = { active: boolean; pending: number; velocity: number; lastMove: number }
+type Drag = {
+  active: boolean
+  pending: number
+  velocity: number
+  lastMove: number
+}
 
 /* ------------------------------------------------------------ garments */
 
@@ -49,7 +54,14 @@ function Garment<P extends Numbers & { reveal: number }>({ on, params, build, co
   const meshes = useRef<(Mesh | null)[]>([])
 
   const material = useMemo(
-    () => new MeshPhysicalMaterial({ color: colour, roughness: 0.8, sheen: 1, sheenRoughness: 0.55, side: DoubleSide }),
+    () =>
+      new MeshPhysicalMaterial({
+        color: colour,
+        roughness: 0.8,
+        sheen: 1,
+        sheenRoughness: 0.55,
+        side: DoubleSide,
+      }),
     // the colour is blended in each frame, not recreated
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -108,38 +120,76 @@ function Garment<P extends Numbers & { reveal: number }>({ on, params, build, co
 
 function Mannequin({ body }: { body: Body }) {
   const parts = useMemo(() => mannequinParts(body), [body])
+  // matte black with a faint satin sheen, like a painted display figure
   const skin = useMemo(
-    () => new MeshPhysicalMaterial({ color: "#0d0c0b", roughness: 0.3, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.22 }),
+    () =>
+      new MeshPhysicalMaterial({
+        color: "#121110",
+        roughness: 0.62,
+        metalness: 0,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.55,
+      }),
     [],
   )
-  useEffect(() => () => parts.meshes.forEach((g) => g.dispose()), [parts])
+  useEffect(() => () => parts.forEach((g) => g.dispose()), [parts])
   useEffect(() => () => skin.dispose(), [skin])
   return (
     <group>
-      {parts.meshes.map((g, i) => (
+      {parts.map((g, i) => (
         <mesh key={i} geometry={g} material={skin} />
-      ))}
-      <mesh position={[...parts.head.position]} scale={parts.head.scale} material={skin}>
-        <sphereGeometry args={[1, 48, 32]} />
-      </mesh>
-      {parts.hands.map((h, i) => (
-        <mesh key={`h${i}`} position={[h.position.x, h.position.y, h.position.z]} rotation={[0.1, 0, h.rotation]} scale={h.scale} material={skin}>
-          <sphereGeometry args={[1, 24, 16]} />
-        </mesh>
-      ))}
-      {parts.feet.map((f, i) => (
-        <mesh key={`f${i}`} position={[f.position.x, f.position.y, f.position.z]} scale={f.scale} material={skin}>
-          <sphereGeometry args={[1, 24, 16]} />
-        </mesh>
       ))}
     </group>
   )
 }
 
+/** The square metal plate the figure stands on, and a soft shadow on the floor around it. */
+const PLATE = { size: 0.56, height: 0.022 }
+
+function Plate({ dark }: { dark: boolean }) {
+  return (
+    <mesh position={[0, PLATE.height / 2, 0]}>
+      <boxGeometry args={[PLATE.size, PLATE.height, PLATE.size]} />
+      <meshStandardMaterial color={dark ? "#A29D96" : "#C9C4BC"} metalness={0.85} roughness={0.38} envMapIntensity={1.4} />
+    </mesh>
+  )
+}
+
+function FloorShadow({ dark }: { dark: boolean }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = 128
+    const ctx = canvas.getContext("2d")!
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, "rgba(0,0,0,0.55)")
+    g.addColorStop(0.5, "rgba(0,0,0,0.3)")
+    g.addColorStop(1, "rgba(0,0,0,0)")
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 128, 128)
+    return new CanvasTexture(canvas)
+  }, [])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.0005, 0]}>
+      <planeGeometry args={[1.1, 1.1]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} opacity={dark ? 1 : 0.7} />
+    </mesh>
+  )
+}
+
 /* ---------------------------------------------------------------- figure */
 
-const Figure = forwardRef<StageHandle, { outfit: Outfit; motion: boolean; drag: React.RefObject<Drag> }>(function Figure({ outfit, motion, drag }, ref) {
+const Figure = forwardRef<
+  StageHandle,
+  {
+    outfit: Outfit
+    motion: boolean
+    dark: boolean
+    drag: React.RefObject<Drag>
+  }
+>(function Figure({ outfit, motion, dark, drag }, ref) {
   const group = useRef<Group>(null)
+  const figure = useRef<Group>(null)
   const spin = useRef({ angle: 0.45, target: null as number | null, idle: 0 })
   // switching figure: a quick turn, and the bodies change over halfway through it
   const [body, setBody] = useState(outfit.body)
@@ -202,7 +252,7 @@ const Figure = forwardRef<StageHandle, { outfit: Outfit; motion: boolean; drag: 
       if (w.t >= 1) swap.current = null
     }
     g.rotation.y = s.angle
-    g.scale.set(squash, 1 / squash, squash)
+    figure.current?.scale.set(squash, 1 / squash, squash)
   })
 
   const bottom = bottomFor(body)
@@ -211,26 +261,52 @@ const Figure = forwardRef<StageHandle, { outfit: Outfit; motion: boolean; drag: 
   const buildTrousers = useMemo(() => (p: TrouserParams) => trouserGeometry(body, p), [body])
 
   return (
-    <group ref={group} position={[0, 0.06, 0]}>
-      <Mannequin body={body} />
-      {/* keyed by body: after a swap the clothes dress the new figure from scratch */}
-      <Garment key={`top-${body}`} on={outfit.top.on} params={topParams(body, outfit.top.length, outfit.top.fit, outfit.top.sleeve)} build={buildTop} colour={outfit.top.colour} />
-      {bottom === "skirt" ? (
-        <Garment key="skirt" on={outfit.skirt.on} params={skirtParams(body, outfit.skirt.length, outfit.skirt.fit)} build={buildSkirt} colour={outfit.skirt.colour} />
-      ) : (
-        <Garment key="trousers" on={outfit.trousers.on} params={trouserParams(outfit.trousers.length, outfit.trousers.fit)} build={buildTrousers} colour={outfit.trousers.colour} />
-      )}
+    // the plate turns with the figure
+    <group ref={group}>
+      <Plate dark={dark} />
+      <group ref={figure} position={[0, PLATE.height, 0]}>
+        <Mannequin body={body} />
+        {/* keyed by body: after a swap the clothes dress the new figure from scratch */}
+        <Garment
+          key={`top-${body}`}
+          on={outfit.top.on}
+          params={topParams(body, outfit.top.length, outfit.top.fit, outfit.top.sleeve)}
+          build={buildTop}
+          colour={outfit.top.colour}
+        />
+        {bottom === "skirt" ? (
+          <Garment key="skirt" on={outfit.skirt.on} params={skirtParams(body, outfit.skirt.length, outfit.skirt.fit)} build={buildSkirt} colour={outfit.skirt.colour} />
+        ) : (
+          <Garment
+            key="trousers"
+            on={outfit.trousers.on}
+            params={trouserParams(outfit.trousers.length, outfit.trousers.fit)}
+            build={buildTrousers}
+            colour={outfit.trousers.colour}
+          />
+        )}
+      </group>
     </group>
   )
 })
 
 /* ----------------------------------------------------------------- stage */
 
-type Props = { outfit: Outfit; dark: boolean; motion: boolean; active: boolean }
+type Props = {
+  outfit: Outfit
+  dark: boolean
+  motion: boolean
+  active: boolean
+}
 
 export const Stage = forwardRef<StageHandle, Props>(function Stage({ outfit, dark, motion, active }, ref) {
   const wrap = useRef<HTMLDivElement>(null)
-  const drag = useRef<Drag>({ active: false, pending: 0, velocity: 0, lastMove: 0 })
+  const drag = useRef<Drag>({
+    active: false,
+    pending: 0,
+    velocity: 0,
+    lastMove: 0,
+  })
 
   // Drag to turn. Horizontal only (touch-action: pan-y), so a vertical swipe still scrolls the page.
   useEffect(() => {
@@ -279,9 +355,9 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ outfit, dar
         // off screen it only redraws when asked (e.g. on resize), so it never sits blank
         frameloop={active ? "always" : "demand"}
         dpr={[1, 2]}
-        camera={{ position: [0, 1.0, 4.7], fov: 25, near: 0.1, far: 30 }}
+        camera={{ position: [0, 1.02, 4.9], fov: 25, near: 0.1, far: 30 }}
         gl={{ antialias: true, alpha: true }}
-        onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}
+        onCreated={({ camera }) => camera.lookAt(0, 0.93, 0)}
         fallback={<p className="grid h-full place-items-center p-8 text-center text-sm text-mute">Your browser can&apos;t show 3D here.</p>}
       >
         <ambientLight intensity={dark ? 0.35 : 0.6} />
@@ -290,22 +366,20 @@ export const Stage = forwardRef<StageHandle, Props>(function Stage({ outfit, dar
         {/* warm rim lights trace the black figure's edges */}
         <directionalLight position={[-2.5, 2.2, -3]} intensity={dark ? 2.6 : 1.7} color="#E7C9A0" />
         <directionalLight position={[2.8, 1.4, -2.5]} intensity={dark ? 2 : 1.2} color="#D9BE97" />
-        {/* soft boxes, made in the scene (nothing downloaded), for the reflections on the glossy black */}
+        {/* soft boxes, made in the scene (nothing downloaded), for the satin sheen and the metal plate */}
         <Environment resolution={256} frames={1}>
           <Lightformer form="rect" intensity={2.2} position={[0, 2, 4]} scale={[3, 1.2, 1]} />
           <Lightformer form="rect" intensity={1.6} position={[-4, 1.2, 0]} rotation-y={Math.PI / 2} scale={[1, 3, 1]} />
           <Lightformer form="rect" intensity={1.2} color="#E7C9A0" position={[4, 1.2, -1]} rotation-y={-Math.PI / 2} scale={[1, 3, 1]} />
+          {/* a wide soft box behind, which the metal plate picks up */}
+          <Lightformer form="rect" intensity={1.4} position={[0, 0.6, -4]} scale={[6, 1.6, 1]} />
           <Lightformer form="ring" intensity={0.8} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={2} />
         </Environment>
 
-        <Figure ref={ref} outfit={outfit} motion={motion} drag={drag} />
+        <Figure ref={ref} outfit={outfit} motion={motion} dark={dark} drag={drag} />
 
-        {/* plinth */}
-        <mesh position={[0, 0.03, 0]}>
-          <cylinderGeometry args={[0.48, 0.5, 0.06, 72]} />
-          <meshStandardMaterial color={dark ? "#2A2622" : "#E4DCCF"} roughness={0.85} />
-        </mesh>
-        <ContactShadows position={[0, 0.061, 0]} opacity={0.55} scale={1.4} blur={2.2} far={0.6} resolution={512} />
+        <FloorShadow dark={dark} />
+        <ContactShadows position={[0, PLATE.height + 0.0005, 0]} opacity={0.6} scale={1.2} blur={2.2} far={0.6} resolution={512} />
       </Canvas>
     </div>
   )
