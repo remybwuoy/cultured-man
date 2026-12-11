@@ -83,8 +83,9 @@ never left hidden if JavaScript is slow or fails.
 
 ## Virtual fitting room
 
-The AI stylist page opens with a 3D fitting room (`components/fitting-room/`): a faceless black
-mannequin, female or male, dressed in a top and a skirt (female) or trousers (male). Each garment's
+The AI stylist page opens with a 3D fitting room (`components/fitting-room/`): a faceless matte
+black display mannequin (egg head, sculpted body) on a square metal plate, female or male, dressed
+in a top and a skirt (female) or trousers (male). Each garment's
 length, fit, sleeves and colour can be changed, and the figure turns by dragging or with the
 Front, Side and Back buttons. "Book this look" opens `/book` with the outfit as a note.
 
